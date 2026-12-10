@@ -22,7 +22,8 @@ import rutasAcademico from './routes/academico.js';
 import rutasAdmin from './routes/admin.js';
 import rutasDocumentosIngreso from './routes/documentos.js';
 import rutasDirector from './routes/director.js';
-import rutasUploads from './routes/uploads.js';
+import rutasUploads from './routes/uploads.js'
+import rutasGestion from './routes/gestion.js';
 
 const app = Fastify({
   logger: process.env.LOG_LEVEL
@@ -107,6 +108,7 @@ await app.register(
     await rutasDocumentosIngreso(scope);
     await rutasDirector(scope);
     await rutasUploads(scope);
+    await rutasGestion(scope);
   },
   { prefix: '/api' }
 );

@@ -169,6 +169,7 @@ model Aspirante {
   fecha        DateTime
   estado       String
   documentos   String
+  canal        String?
 
   proceso  ProcesoAdmision @relation(fields: [procesoId], references: [id], onDelete: Cascade)
   programa Programa        @relation(fields: [programaId], references: [id])
@@ -214,6 +215,7 @@ model Estudiante {
   entregas  Entrega[]
   inscripciones Inscripcion[]
   documentosIngreso DocumentoIngreso[]
+  seguimientos SeguimientoProspecto[]
 
   @@index([programaId])
   @@index([estado])
@@ -974,4 +976,69 @@ model Gasto {
 
   @@index([categoria])
   @@map("gastos")
+}
+
+/// Planeación: objetivos del plan estratégico institucional.
+model PlanEstrategico {
+  id         Int    @id @default(autoincrement())
+  objetivo   String
+  meta       Float
+  resultado  Float  @default(0)
+  unidad     String @default("%")
+  anio       Int
+  @@map("planes_estrategicos")
+}
+
+/// Planeación: iniciativas o planes de acción con responsable y presupuesto.
+model PlanAccion {
+  id          Int       @id @default(autoincrement())
+  titulo      String
+  descripcion String?
+  responsable String
+  fechaInicio DateTime?
+  fechaFin    DateTime?
+  presupuesto Float     @default(0)
+  estado      String    @default("planificado")
+  @@map("planes_accion")
+}
+
+/// Mercadeo: campañas de captación.
+model Campana {
+  id          Int       @id @default(autoincrement())
+  nombre      String
+  canal       String
+  programaId  Int?
+  presupuesto Float     @default(0)
+  fechaInicio DateTime?
+  fechaFin    DateTime?
+  estado      String    @default("planificada")
+  alcance     Int       @default(0)
+  conversiones Int      @default(0)
+  @@map("campanas")
+}
+
+/// Mercadeo: ferias, charlas y jornadas.
+model EventoMercadeo {
+  id          Int       @id @default(autoincrement())
+  nombre      String
+  tipo        String    @default("charla")
+  fecha       DateTime
+  lugar       String?
+  capacidad   Int       @default(0)
+  confirmados Int       @default(0)
+  @@map("eventos_mercadeo")
+}
+
+/// Mercadeo: registro de cada contacto hecho a un prospecto (inscrito sin matricular).
+model SeguimientoProspecto {
+  id          Int      @id @default(autoincrement())
+  estudianteId String
+  fecha       DateTime @default(now())
+  medio       String   @default("llamada")
+  resultado   String
+  nota        String?
+  usuarioId   Int?
+  estudiante  Estudiante @relation(fields: [estudianteId], references: [id], onDelete: Cascade)
+  @@index([estudianteId])
+  @@map("seguimientos_prospecto")
 }

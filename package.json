@@ -7,12 +7,11 @@
     "dev": "vite",
     "build": "vite build",
     "lint": "oxlint",
-    "smoke": "node scripts/smoke.mjs",
-    "acciones": "node scripts/acciones.mjs",
     "backup": "bash scripts/backup-db.sh",
     "preview": "vite preview"
   },
   "dependencies": {
+    "@tanstack/react-table": "^8.21.3",
     "lucide-react": "^1.57.0",
     "react": "^19.2.8",
     "react-dom": "^19.2.8",

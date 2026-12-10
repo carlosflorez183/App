@@ -1,18 +1,5 @@
-/* =============================================
-   Reparto de docentes a cursos.
-   Lo usan Administración y Rectoría (dirección),
-   que son las dos instancias que asignan carga
-   académica. Es un componente aparte y no una
-   pestaña más porque los dos paneles necesitan
-  exactamente la misma tabla: duplicarla hacía
-  que se desincronizaran el día que un campo
-  cambiaba en uno y no en el otro.
-   ============================================= */
 import React, { useCallback, useEffect, useState } from 'react';
 import { asignarDocenteCurso, listarAsignacionDocentes } from '../api/client';
-import Select from './Select';
-import Avatar from './Avatar';
-import TarjetasRegistro from './TarjetasRegistro';
 
 const th = { textAlign: 'left', padding: '10px 12px', fontSize: 12, fontWeight: 700, color: '#6f6b62', borderBottom: '1px solid #e5e2da' };
 const td = { padding: '10px 12px', fontSize: 13, borderBottom: '1px solid #f0eee9' };
@@ -55,8 +42,6 @@ export default function AsignacionDocentes() {
 
   useEffect(() => { cargar(); }, [cargar]);
 
-  /* El cambio se guarda al instante: quien reparte carga académica no está
-     para confirmar formularios, y un select que no guarda parece roto. */
   const asignar = async (cursoId, docenteId) => {
     setGuardando(cursoId);
     setError('');

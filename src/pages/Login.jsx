@@ -21,7 +21,20 @@ export default function Login({ onLogin }) {
     const res = await login(usuario, clave);
     setLoading(false);
     if (res.success) {
-      navigate('/dashboard');
+      // Redirigir directamente al módulo según el rol
+      const roleRoutes = {
+        planeacion: '/planeacion',
+        mercadeo: '/mercadeo',
+        admin: '/admin',
+        admisiones: '/admisiones',
+        profesor: '/docente',
+        rectoria: '/rectoria',
+        talento_humano: '/talento-humano',
+        contabilidad: '/contabilidad',
+        director: '/director',
+      };
+      const ruta = roleRoutes[res.user?.role] || '/dashboard';
+      navigate(ruta);
     } else {
       setError(res.error);
     }
@@ -33,7 +46,20 @@ export default function Login({ onLogin }) {
     setUsuario(usuarioDemo);
     const res = await loginDemo(usuarioDemo);
     if (res.success) {
-      navigate('/dashboard');
+      // Redirigir directamente al módulo según el rol
+      const roleRoutes = {
+        planeacion: '/planeacion',
+        mercadeo: '/mercadeo',
+        admin: '/admin',
+        admisiones: '/admisiones',
+        profesor: '/docente',
+        rectoria: '/rectoria',
+        talento_humano: '/talento-humano',
+        contabilidad: '/contabilidad',
+        director: '/director',
+      };
+      const ruta = roleRoutes[res.user?.role] || '/dashboard';
+      navigate(ruta);
     } else {
       setLoading(false);
       setError(res.error);

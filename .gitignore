@@ -28,3 +28,7 @@ backups/
 *.njsproj
 *.sln
 *.sw?
+
+# Skill de auditoría (instalable con npx skills add)
+.agents/
+skills-lock.json

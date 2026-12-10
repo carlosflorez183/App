@@ -17,7 +17,13 @@ const LIMITE_LOGIN = Number(process.env.RATE_LIMIT_LOGIN_MAX ?? 5) || 5;
 const DEMO_RAPIDO = ['1', 'true'].includes(
   String(process.env.DEMO_QUICK_LOGIN || '').toLowerCase()
 );
-const ORDEN_DEMO = USUARIOS_DEMO.map((u) => u.usuario);
+/* Las cuentas con poder administrativo nunca entran por el acceso rápido de
+   demostración: ese acceso no pide contraseña, así que solo puede dar sesiones
+   de perfiles sin privilegios de gestión. */
+const ROLES_PRIVILEGIADOS = new Set(['admin', 'asistente']);
+const ORDEN_DEMO = USUARIOS_DEMO
+  .filter((u) => !ROLES_PRIVILEGIADOS.has(u.role))
+  .map((u) => u.usuario);
 const ES_DEMO = new Set(ORDEN_DEMO);
 
 const crearSesion = (app, u) => ({
@@ -101,6 +107,7 @@ export default async function rutasAuth(app) {
             email: { type: 'string', maxLength: 120 },
             telefono: { type: 'string', pattern: '^$|^[0-9]{7,15}$', maxLength: 15 },
             direccion: { type: 'string', maxLength: 160 },
+            canal: { type: 'string', maxLength: 40 },
             esMenorDeEdad: { type: 'boolean' },
             responsableParentesco: { type: 'string', maxLength: 60 },
             responsableNombre: { type: 'string', maxLength: 120 },
@@ -127,7 +134,7 @@ export default async function rutasAuth(app) {
     },
     async (req, reply) => {
       const {
-        nombre, documento, programaId, email, telefono, direccion,
+        nombre, documento, programaId, email, telefono, direccion, canal,
         esMenorDeEdad, responsableParentesco, responsableNombre,
         responsableTipoDoc, responsableDocumento, responsableTelefono, responsableEmail,
         documentos,
@@ -187,6 +194,7 @@ export default async function rutasAuth(app) {
             programaId: programa.id,
             nombre: limpio,
             documento: doc,
+            canal: canal ? String(canal).trim().slice(0, 40) : null,
             puntajeIcfes: 0,
             examen: 0,
             promedio: 0,
@@ -249,6 +257,7 @@ export default async function rutasAuth(app) {
       });
 
       // Notificación automática por correo electrónico institucional
+      const emailLimpio = String(email || '').trim();
       notificarInscripcionRecibida({
         email: emailLimpio,
         nombre: resultado.aspirante.nombre,

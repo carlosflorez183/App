@@ -188,3 +188,100 @@
   box-shadow: 0 1px 2px rgba(10, 31, 68, 0.04);
   overflow-x: auto;
 }
+
+/* Ordenamiento (TanStack Table) */
+.tabla-datos th.tabla-ordenable { cursor: pointer; user-select: none; }
+.tabla-datos th.tabla-ordenable:hover { color: #f28c1e; }
+.tabla-flecha { margin-left: 6px; font-size: 9px; opacity: .55; }
+.tabla-datos th[aria-sort] .tabla-flecha { opacity: 1; color: #f28c1e; }
+
+/* ===== Sombreados de las tablas de datos ===== */
+.tabla-datos-wrap {
+  background: #fff;
+  border-radius: 14px;
+  box-shadow: 0 1px 2px rgba(10, 31, 68, .05), 0 6px 18px rgba(10, 31, 68, .07);
+  overflow: hidden;
+}
+.tabla-datos tbody tr:nth-child(even) td { background: #fbfcfe; }
+.tabla-datos tbody tr:hover td { background: #eef3fc !important; }
+
+/* Tarjeta de la tabla con el filtro de periodo a la derecha del título */
+.tabla-card-hd { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.tabla-filtro {
+  height: 34px;
+  padding: 0 30px 0 12px;
+  border-radius: 10px;
+  border: 1px solid #d5dcea;
+  background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='M3 4.5l3 3 3-3' stroke='%2312408a' stroke-width='1.6' fill='none' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat right 10px center;
+  -webkit-appearance: none; appearance: none;
+  font: inherit; font-size: 12.5px; font-weight: 600; color: #14213d;
+  cursor: pointer;
+}
+.tabla-filtro:focus { outline: none; border-color: #12408a; box-shadow: 0 0 0 3px rgba(18,64,138,.15); }
+
+/* Pastillas de estado (como en la referencia) */
+.pill {
+  display: inline-block;
+  padding: 4px 11px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.pill-verde { background: #dff5ea; color: #0a6e4b; }
+.pill-rojo { background: #fde4e8; color: #b1213a; }
+.pill-azul { background: #e3eefc; color: #1f4f9a; }
+.pill-gris { background: #eef1f6; color: #5b6b86; }
+
+/* Definitiva y códigos */
+.tabla-def { font-weight: 800; font-size: 14px; font-variant-numeric: tabular-nums; }
+.tabla-def-ok { color: #0a6e4b; }
+.tabla-def-fail { color: #b1213a; }
+.tabla-muted { color: #9aa6bb; }
+.tabla-codigo-txt { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 12px; color: #5b6b86; }
+
+/* ===== Filtro de periodo (estilo) ===== */
+.tabla-card-hd .tabla-filtro-wrap { position: relative; display: inline-flex; align-items: center; }
+.tabla-filtro-etq {
+  position: absolute; left: 12px; top: 50%; transform: translateY(-50%);
+  font-size: 9.5px; font-weight: 800; letter-spacing: .8px; text-transform: uppercase;
+  color: #8e9bb3; pointer-events: none;
+}
+.tabla-filtro {
+  height: 36px;
+  padding: 0 34px 0 74px;
+  min-width: 210px;
+  border-radius: 11px;
+  border: 1px solid #d5dcea;
+  background: linear-gradient(180deg, #ffffff 0%, #f6f8fc 100%) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='M3 4.5l3 3 3-3' stroke='%2312408a' stroke-width='1.7' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 12px center;
+  -webkit-appearance: none; appearance: none;
+  font: inherit; font-size: 12.5px; font-weight: 700; color: #0c1d3f;
+  cursor: pointer;
+  box-shadow: 0 1px 2px rgba(10,31,68,.06);
+  transition: border-color .18s ease, box-shadow .18s ease, background .18s ease;
+}
+.tabla-filtro:hover { border-color: #aebcd6; }
+.tabla-filtro:focus { outline: none; border-color: #12408a; box-shadow: 0 0 0 4px rgba(18,64,138,.14); }
+.tabla-filtro option { font-weight: 600; color: #0c1d3f; }
+
+/* El selector de periodo dentro del encabezado de la tarjeta de materias */
+.tabla-card-hd .tabla-filtro-wrap { min-width: 230px; }
+.tabla-card-hd .tabla-filtro-wrap .sel-label { display: none; }
+.tabla-card-hd .tabla-filtro-wrap .sel-btn {
+  height: 36px;
+  border-radius: 11px;
+  border-color: #d5dcea;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #0c1d3f;
+  background: #fff;
+  box-shadow: 0 1px 2px rgba(10,31,68,.06);
+}
+
+/* Ancho fijo del filtro de periodo: no cambia al elegir una opción */
+.tabla-card-hd .tabla-filtro-wrap { width: 230px; flex: 0 0 230px; }
+.tabla-card-hd .tabla-filtro-wrap .sel-btn { width: 100%; }
+.tabla-card-hd .tabla-filtro-wrap .sel-panel { min-width: 100%; width: max-content; min-width: 230px; }
+.tabla-card-hd .tabla-filtro-wrap .sel-value {
+  flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}

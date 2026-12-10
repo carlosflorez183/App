@@ -7,6 +7,8 @@ export const CLAVES_ROL = {
   talento_humano: 'talento_humano',
   contabilidad: 'contabilidad',
   director: 'director',
+  planeacion: 'planeacion',
+  mercadeo: 'mercadeo',
 };
 
 /* Metadatos de las cuentas de demostración. A propósito NO llevan contraseña:
@@ -65,6 +67,22 @@ export const USUARIOS_DEMO = [
     email: 'p.restrepo@uni.edu.co', telefono: '319 808 7070',
     direccion: 'Cra. 8 #12-34, Bogotá', avatar: 'PR', avatarClass: 'av-green',
   },
+  {
+    /* Director de Planeación: gestiona planes estratégicos, infraestructura,
+       asignación de salones, etc. a nivel institucional. */
+    usuario: 'PLAN001', role: 'planeacion',
+    nombre: 'Dr. Hector Montoya', codigo: 'PLAN-001',
+    email: 'h.montoya@uni.edu.co', telefono: '320 666 7777',
+    direccion: 'Cra. 6 #23-45, Bogotá', avatar: 'HM', avatarClass: 'av-blue',
+  },
+  {
+    /* Coordinador de Mercadeo: gestiona campañas, leads, eventos,
+       redes sociales y reportes de conversión. */
+    usuario: 'MERC001', role: 'mercadeo',
+    nombre: 'Lic. Sandra Velásquez', codigo: 'MERC-001',
+    email: 's.velasquez@uni.edu.co', telefono: '321 777 8888',
+    direccion: 'Cra. 10 #34-56, Bogotá', avatar: 'SV', avatarClass: 'av-purple',
+  },
 ];
 
 /* Módulos a los que tiene acceso cada rol. `*` = acceso total.
@@ -80,6 +98,8 @@ export const ACCESO_POR_ROL = {
   talento_humano: ['talento-humano', 'notificaciones', 'perfil'],
   contabilidad: ['contabilidad', 'notificaciones', 'perfil'],
   director: ['director', 'notificaciones', 'perfil'],
+  planeacion: ['planeacion', 'notificaciones', 'perfil'],
+  mercadeo: ['mercadeo', 'notificaciones', 'perfil'],
   /* Asistente de sistemas / auxiliar: gestiona cursos, usuarios y soporte.
      No tiene acceso a la configuración protegida del superadmin. */
   asistente: ['admin', 'notificaciones', 'perfil'],

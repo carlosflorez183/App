@@ -124,6 +124,18 @@ export const NAV_MENU = [
     ],
   },
   {
+    section: 'Planeación',
+    items: [
+      { key: 'plan_estrategico', label: 'Planeación', icon: 'objetivo', kind: 'route', to: '/planeacion', roles: ['planeacion'] },
+    ],
+  },
+  {
+    section: 'Mercadeo',
+    items: [
+      { key: 'mercadeo_campanas', label: 'Mercadeo', icon: 'megafono', kind: 'route', to: '/mercadeo', roles: ['mercadeo'] },
+    ],
+  },
+  {
     section: 'Personal',
     items: [
       { key: 'perfil', label: 'Mi Perfil', icon: 'perfil', kind: 'view', view: 'perfil', roles: '*' },
@@ -164,6 +176,8 @@ export const TAB_POR_DEFECTO = {
   '/talento-humano': 'planta',
   '/contabilidad': 'recaudo',
   '/director': 'resumen',
+  '/planeacion': 'plan-estrategico',
+  '/mercadeo': 'campanas',
 };
 
 export const NAV_SEC_STYLE = {

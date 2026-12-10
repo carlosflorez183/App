@@ -23,7 +23,8 @@ export const ROLE_LABELS = {
   contabilidad: 'Contabilidad',
   admisiones: 'Coordinación de Admisiones',
   director: 'Dirección de Programa',
-  planeacion: 'Planeación',
+  planeacion: 'Director de Planeación',
+  mercadeo: 'Coordinador de Mercadeo',
   bienestar: 'Bienestar Universitario',
   registro: 'Registro y Control'
 };

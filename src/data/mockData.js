@@ -619,3 +619,372 @@ export const notificacionesDeRol = (lista, rol, estadoEstudiante) => {
     (n) => !n.roles || n.roles === '*' || n.roles.includes(rolEfectivo)
   );
 };
+
+/* =============================================
+   Planeación: plan estratégico, infraestructura,
+   planes de acción, presupuestos, etc.
+   ============================================= */
+
+export const PLANES_ESTRATEGICOS = [
+  {
+    id: 1,
+    objetivo: 'Incrementar cobertura en educación superior',
+    anio: 2024,
+    meta: 1200,
+    resultado: 1050,
+    cumplimiento: 87.5,
+  },
+  {
+    id: 2,
+    objetivo: 'Mejorar calidad académica de programas',
+    anio: 2024,
+    meta: 95,
+    resultado: 92,
+    cumplimiento: 96.8,
+  },
+  {
+    id: 3,
+    objetivo: 'Incrementar investigación y extensión',
+    anio: 2024,
+    meta: 50,
+    resultado: 38,
+    cumplimiento: 76,
+  },
+];
+
+export const PLANES_ACCION = [
+  {
+    id: 1,
+    titulo: 'Modernización de aulas con tecnología',
+    descripcion: 'Equipar 20 aulas con videobeams interactivos y pizarras digitales',
+    responsable: 'Dr. Carlos López',
+    fechaInicio: '2024-01-15',
+    fechaFin: '2024-06-30',
+    presupuesto: 45000000,
+    estado: 'en_curso',
+    avance: 65,
+  },
+  {
+    id: 2,
+    titulo: 'Programa de capacitación docente',
+    descripcion: 'Capacitación en herramientas de educación virtual y pedagogía moderna',
+    responsable: 'Mg. Patricia Ruiz',
+    fechaInicio: '2024-02-01',
+    fechaFin: '2024-08-31',
+    presupuesto: 12000000,
+    estado: 'en_curso',
+    avance: 45,
+  },
+  {
+    id: 3,
+    titulo: 'Construcción de laboratorio de sistemas',
+    descripción: 'Construcción e implementación de nuevo laboratorio con 40 equipos',
+    responsable: 'Ing. Roberto García',
+    fechaInicio: '2024-03-01',
+    fechaFin: '2024-10-31',
+    presupuesto: 80000000,
+    estado: 'planificado',
+    avance: 0,
+  },
+  {
+    id: 4,
+    titulo: 'Programa de becas para estudiantes de bajos recursos',
+    descripcion: 'Crear un programa de becas para 100 estudiantes de bajos recursos',
+    responsable: 'Dra. Mariana Vélez',
+    fechaInicio: '2024-01-01',
+    fechaFin: '2024-12-31',
+    presupuesto: 150000000,
+    estado: 'completado',
+    avance: 100,
+  },
+];
+
+export const PRESUPUESTO_ANUAL = {
+  anio: 2024,
+  total: 450000000,
+  porArea: [
+    { area: 'Docencia', monto: 180000000, porcentaje: 40 },
+    { area: 'Infraestructura', monto: 135000000, porcentaje: 30 },
+    { area: 'Investigación', monto: 90000000, porcentaje: 20 },
+    { area: 'Bienestar', monto: 45000000, porcentaje: 10 },
+  ],
+};
+
+export const SALONES = [
+  { id: 1, nombre: 'Sala 101', capacidad: 50, piso: 1, equipamiento: ['Video beam', 'Aire acondicionado', 'Pizarra'], estado: 'disponible' },
+  { id: 2, nombre: 'Sala 102', capacidad: 40, piso: 1, equipamiento: ['Video beam', 'Aire acondicionado'], estado: 'disponible' },
+  { id: 3, nombre: 'Sala 103', capacidad: 30, piso: 1, equipamiento: ['Proyector'], estado: 'disponible' },
+  { id: 4, nombre: 'Sala 201', capacidad: 60, piso: 2, equipamiento: ['Smart TV', 'Aire acondicionado', 'Pizarra digital'], estado: 'disponible' },
+  { id: 5, nombre: 'Sala 202', capacidad: 50, piso: 2, equipamiento: ['Video beam', 'Aire acondicionado'], estado: 'disponible' },
+  { id: 6, nombre: 'Lab 301', capacidad: 40, piso: 3, equipamiento: ['Computadores', 'Red de datos'], estado: 'disponible' },
+  { id: 7, nombre: 'Lab 302', capacidad: 35, piso: 3, equipamiento: ['Computadores', 'Red de datos'], estado: 'mantenimiento' },
+  { id: 8, nombre: 'Auditorio', capacidad: 200, piso: 1, equipamiento: ['Sistema de sonido', 'Smart TV', 'Proyectores múltiples'], estado: 'disponible' },
+];
+
+export const OCUPACION_SALONES = [
+  { id: 1, salonId: 1, diaHora: 'lun-8-10', materiaId: 5, grupo: 'ISI-1A', estudiantes: 45 },
+  { id: 2, salonId: 2, diaHora: 'lun-10-12', materiaId: 12, grupo: 'ADM-2A', estudiantes: 38 },
+  { id: 3, salonId: 4, diaHora: 'mar-8-10', materiaId: 8, grupo: 'PSI-3A', estudiantes: 52 },
+  { id: 4, salonId: 6, diaHora: 'mar-10-12', materiaId: 15, grupo: 'LAB-1A', estudiantes: 35 },
+];
+
+export const INFRAESTRUCTURA_TI = [
+  { id: 1, nombre: 'Servidor Principal', tipo: 'Servidor', cantidad: 1, estado: 'activo', ubicacion: 'Cuarto de Servidores', responsable: 'TI-Admin', fechaCompra: '2021-06-15' },
+  { id: 2, nombre: 'Computadores Lab 301', tipo: 'PC de Laboratorio', cantidad: 40, estado: 'activo', ubicacion: 'Lab 301', responsable: 'TI-Docencia', fechaCompra: '2023-08-20' },
+  { id: 3, nombre: 'Licencias Microsoft Office 365', tipo: 'Software', cantidad: 150, estado: 'activo', ubicacion: 'Campus', responsable: 'TI-Licencias', fechaCompra: '2024-01-10' },
+  { id: 4, nombre: 'Router WiFi Enterprise', tipo: 'Equipos de Red', cantidad: 5, estado: 'activo', ubicacion: 'Diferentes pisos', responsable: 'TI-Red', fechaCompra: '2023-03-15' },
+  { id: 5, nombre: 'Videobeams', tipo: 'Equipos Audiovisual', cantidad: 20, estado: 'activo', ubicacion: 'Aulas', responsable: 'TI-Docencia', fechaCompra: '2023-11-01' },
+];
+
+export const MANTENIMIENTOS = [
+  { id: 1, ubicacion: 'Sala 101', tipo: 'Preventivo', fecha: '2024-01-25', estado: 'programado', responsable: 'Mantenimiento General' },
+  { id: 2, ubicacion: 'Lab 302', tipo: 'Correctivo', fecha: '2024-01-20', estado: 'en_progreso', responsable: 'TI-Soporte' },
+  { id: 3, ubicacion: 'Sala 202', tipo: 'Preventivo', fecha: '2024-02-10', estado: 'completado', responsable: 'Mantenimiento General' },
+  { id: 4, ubicacion: 'Equipo de Aire Acondicionado Piso 2', tipo: 'Preventivo', fecha: '2024-02-15', estado: 'programado', responsable: 'Mantenimiento General' },
+];
+
+export const INCIDENCIAS = [
+  { id: 1, ubicacion: 'Sala 103', tipo: 'daño', descripcion: 'Proyector no funciona', severidad: 'media', estado: 'abierto', fechaReporte: '2024-01-28', asignado: 'TI-Soporte' },
+  { id: 2, ubicacion: 'Lab 301', tipo: 'falla', descripcion: 'Conexión de red intermitente', severidad: 'alta', estado: 'en_progreso', fechaReporte: '2024-01-27', asignado: 'TI-Red' },
+  { id: 3, ubicacion: 'Sala 201', tipo: 'mejora', descripcion: 'Solicitud de instalar pizarra digital', severidad: 'baja', estado: 'abierto', fechaReporte: '2024-01-26', asignado: 'Admin' },
+  { id: 4, ubicacion: 'Sala 102', tipo: 'daño', descripción: 'Puerta dañada', severidad: 'baja', estado: 'resuelto', fechaReporte: '2024-01-20', asignado: 'Mantenimiento' },
+];
+
+/* =============================================
+   Mercadeo: campañas, leads, eventos, conversión.
+   ============================================= */
+
+export const CAMPANAS = [
+  {
+    id: 1,
+    nombre: 'Promoción Pregrado Semestre 2026-I',
+    canal: 'redes',
+    programa: 'Ingeniería de Sistemas',
+    presupuesto: 5000000,
+    fechaInicio: '2024-11-01',
+    fechaFin: '2024-12-31',
+    estado: 'activa',
+    conversiones: 45,
+  },
+  {
+    id: 2,
+    nombre: 'Posgrados en Radio',
+    canal: 'radio',
+    programa: 'Maestría en Educación',
+    presupuesto: 8000000,
+    fechaInicio: '2024-10-15',
+    fechaFin: '2024-12-15',
+    estado: 'activa',
+    conversiones: 12,
+  },
+  {
+    id: 3,
+    nombre: 'Jornadas de Puertas Abiertas',
+    canal: 'digital',
+    programa: 'Todos',
+    presupuesto: 3000000,
+    fechaInicio: '2024-09-01',
+    fechaFin: '2024-11-30',
+    estado: 'finalizada',
+    conversiones: 78,
+  },
+  {
+    id: 4,
+    nombre: 'Publicidad en Prensa Local',
+    canal: 'prensa',
+    programa: 'Programas Tecnológicos',
+    presupuesto: 2500000,
+    fechaInicio: '2024-10-01',
+    fechaFin: '2024-11-30',
+    estado: 'pausada',
+    conversiones: 8,
+  },
+];
+
+export const LEADS = [
+  {
+    id: 1,
+    nombre: 'María González López',
+    correo: 'maria.gonzalez@email.com',
+    telefono: '310 456 7890',
+    programa: 'Ingeniería de Sistemas',
+    fuente: 'redes',
+    estado: 'convertido',
+    fechaRegistro: '2024-11-05',
+  },
+  {
+    id: 2,
+    nombre: 'Carlos Rodríguez Martínez',
+    correo: 'carlos.r@email.com',
+    telefono: '315 123 4567',
+    programa: 'Administración de Empresas',
+    fuente: 'web',
+    estado: 'calificado',
+    fechaRegistro: '2024-11-08',
+  },
+  {
+    id: 3,
+    nombre: 'Ana Patricia Pérez',
+    correo: 'ana.p.perez@email.com',
+    telefono: '312 789 1234',
+    programa: 'Psicología',
+    fuente: 'evento',
+    estado: 'interesado',
+    fechaRegistro: '2024-11-10',
+  },
+  {
+    id: 4,
+    nombre: 'Juan Felipe Sánchez',
+    correo: 'jf.sanchez@email.com',
+    telefono: '318 555 6666',
+    programa: 'Derecho',
+    fuente: 'campaña',
+    estado: 'contactado',
+    fechaRegistro: '2024-11-12',
+  },
+  {
+    id: 5,
+    nombre: 'Sofía Ramírez Torres',
+    correo: 'sofia.ramirez@email.com',
+    telefono: null,
+    programa: 'Maestría en Educación',
+    fuente: 'referencia',
+    estado: 'descartado',
+    fechaRegistro: '2024-10-28',
+  },
+  {
+    id: 6,
+    nombre: 'Diego Moreno Castro',
+    correo: 'diego.moreno@email.com',
+    telefono: '316 222 3333',
+    programa: 'Ingeniería Civil',
+    fuente: 'web',
+    estado: 'convertido',
+    fechaRegistro: '2024-11-02',
+  },
+];
+
+export const EVENTOS = [
+  {
+    id: 1,
+    nombre: 'Jornada de Puertas Abiertas',
+    fecha: '2024-11-18',
+    tipo: 'jornada',
+    capacidad: 150,
+    confirmados: 128,
+    lugar: 'Auditorio Principal',
+  },
+  {
+    id: 2,
+    nombre: 'Feria Educativa del Centro',
+    fecha: '2024-11-25',
+    tipo: 'feria',
+    capacidad: 200,
+    confirmados: 85,
+    lugar: 'Parque Central',
+  },
+  {
+    id: 3,
+    nombre: 'Webinar: Oportunidades en Posgrado',
+    fecha: '2024-11-20',
+    tipo: 'webinar',
+    capacidad: 500,
+    confirmados: 342,
+    lugar: 'Plataforma Zoom',
+  },
+  {
+    id: 4,
+    nombre: 'Charla Informativa Programas Tecnológicos',
+    fecha: '2024-11-22',
+    tipo: 'charla',
+    capacidad: 80,
+    confirmados: 72,
+    lugar: 'Sala 201',
+  },
+];
+
+export const REDES_SOCIALES = [
+  {
+    id: 1,
+    plataforma: 'Instagram',
+    followers: 15420,
+    posts: 234,
+    engagement: 8.5,
+    publicaciones: [
+      { titulo: 'Nuevos Programas 2026', fecha: '2024-11-12', likes: 456, comentarios: 23, alcance: 8900 },
+      { titulo: 'Testimonio de Estudiante', fecha: '2024-11-10', likes: 234, comentarios: 15, alcance: 5600 },
+      { titulo: 'Campus Tour Virtual', fecha: '2024-11-08', likes: 678, comentarios: 42, alcance: 12300 },
+    ],
+  },
+  {
+    id: 2,
+    plataforma: 'Facebook',
+    followers: 28650,
+    posts: 156,
+    engagement: 5.2,
+    publicaciones: [
+      { titulo: 'Jornada de Puertas Abiertas', fecha: '2024-11-11', likes: 1200, comentarios: 87, alcance: 18900 },
+      { titulo: 'Graduandos 2024', fecha: '2024-11-05', likes: 890, comentarios: 65, alcance: 14500 },
+    ],
+  },
+  {
+    id: 3,
+    plataforma: 'LinkedIn',
+    followers: 9870,
+    posts: 89,
+    engagement: 12.3,
+    publicaciones: [
+      { titulo: 'Empleabilidad de Graduados', fecha: '2024-11-09', likes: 234, comentarios: 34, alcance: 5600 },
+    ],
+  },
+];
+
+export const REPORTE_CONVERSION = {
+  leadsTotal: 142,
+  convertidos: 28,
+  costoPorLead: 50000,
+  porFuente: {
+    'Redes Sociales': { total: 45, convertidos: 12, conversion: 26.7 },
+    'Sitio Web': { total: 32, convertidos: 8, conversion: 25.0 },
+    'Eventos': { total: 28, convertidos: 5, conversion: 17.9 },
+    'Referencia': { total: 20, convertidos: 2, conversion: 10.0 },
+    'Campaña Paga': { total: 17, convertidos: 1, conversion: 5.9 },
+  },
+  porPrograma: [
+    {
+      programa: 'Ingeniería de Sistemas',
+      leads: 32,
+      aspirantes: 28,
+      estudiantes: 24,
+      conversion: 75,
+    },
+    {
+      programa: 'Administración de Empresas',
+      leads: 25,
+      aspirantes: 18,
+      estudiantes: 15,
+      conversion: 60,
+    },
+    {
+      programa: 'Psicología',
+      leads: 22,
+      aspirantes: 15,
+      estudiantes: 11,
+      conversion: 50,
+    },
+    {
+      programa: 'Maestría en Educación',
+      leads: 18,
+      aspirantes: 12,
+      estudiantes: 8,
+      conversion: 44,
+    },
+    {
+      programa: 'Derecho',
+      leads: 15,
+      aspirantes: 9,
+      estudiantes: 5,
+      conversion: 33,
+    },
+  ],
+};

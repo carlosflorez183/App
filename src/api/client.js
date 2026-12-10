@@ -507,6 +507,46 @@ export const listarAsignacionDocentes = () => api('/cursos/docentes/asignacion')
 export const asignarDocenteCurso = (cursoId, docenteId) =>
   api(`/cursos/${cursoId}/docente`, { method: 'PATCH', body: { docenteId } });
 
+/* ── Planeación ─────────────────────────────────────────────────────────── */
+export const listarPlanesEstrategicos = () => api('/planeacion/planes-estrategicos');
+export const crearPlanEstrategico = (data) =>
+  api('/planeacion/planes-estrategicos', { method: 'POST', body: data });
+export const actualizarPlanEstrategico = (id, data) =>
+  api(`/planeacion/planes-estrategicos/${id}`, { method: 'PATCH', body: data });
+export const eliminarPlanEstrategico = (id) =>
+  api(`/planeacion/planes-estrategicos/${id}`, { method: 'DELETE' });
+
+export const listarPlanesAccion = () => api('/planeacion/planes-accion');
+export const crearPlanAccion = (data) =>
+  api('/planeacion/planes-accion', { method: 'POST', body: data });
+export const actualizarPlanAccion = (id, data) =>
+  api(`/planeacion/planes-accion/${id}`, { method: 'PATCH', body: data });
+export const eliminarPlanAccion = (id) =>
+  api(`/planeacion/planes-accion/${id}`, { method: 'DELETE' });
+
+export const listarProyectosPlaneacion = () => api('/planeacion/proyectos');
+export const crearProyectoPlaneacion = (data) =>
+  api('/planeacion/proyectos', { method: 'POST', body: data });
+
+export const indicadoresPlaneacion = () => api('/planeacion/indicadores');
+
+/* ── Mercadeo ──────────────────────────────────────────────────────────────── */
+export const listarCampanas = () => api('/mercadeo/campanas');
+export const crearCampana = (data) => api('/mercadeo/campanas', { method: 'POST', body: data });
+export const actualizarCampana = (id, data) => api(`/mercadeo/campanas/${id}`, { method: 'PATCH', body: data });
+export const eliminarCampana = (id) => api(`/mercadeo/campanas/${id}`, { method: 'DELETE' });
+
+export const listarEventosMercadeo = () => api('/mercadeo/eventos');
+export const crearEventoMercadeo = (data) => api('/mercadeo/eventos', { method: 'POST', body: data });
+export const eliminarEventoMercadeo = (id) => api(`/mercadeo/eventos/${id}`, { method: 'DELETE' });
+
+/* Prospectos: inscritos sin matricular, con su contacto y seguimiento. */
+export const listarProspectos = () => api('/mercadeo/prospectos');
+export const listarSeguimientos = (prospectoId) => api(`/mercadeo/prospectos/${prospectoId}/seguimientos`);
+export const registrarSeguimiento = (prospectoId, data) =>
+  api(`/mercadeo/prospectos/${prospectoId}/seguimientos`, { method: 'POST', body: data });
+export const captacionMercadeo = () => api('/mercadeo/captacion');
+
 /* ── Talento humano ─────────────────────────────────────────────────────── */
 export const listarConvocatorias = () => api('/talento-humano/convocatorias');
 

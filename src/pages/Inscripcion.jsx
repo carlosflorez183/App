@@ -13,6 +13,7 @@ export default function Inscripcion() {
     email: '',
     telefono: '',
     direccion: '',
+    canal: '',
     esMenorDeEdad: false,
     responsableParentesco: 'Madre',
     responsableNombre: '',
@@ -108,6 +109,11 @@ export default function Inscripcion() {
 
     if (datos.documento && datos.documento.length < 4) {
       setError('El documento de identidad debe tener al menos 4 dígitos numéricos.');
+      return;
+    }
+
+    if (!datos.canal) {
+      setError('Selecciona cómo te enteraste de nosotros.');
       return;
     }
 
@@ -375,6 +381,26 @@ export default function Inscripcion() {
                     placeholder="Ej. 3001234567"
                   />
                 </div>
+              </div>
+
+              <div className="form-group">
+                <label htmlFor="canal">¿Cómo se enteró de nosotros? *</label>
+                <select
+                  id="canal"
+                  name="canal"
+                  value={datos.canal}
+                  onChange={cambiar}
+                  required
+                >
+                  <option value="">Selecciona una opción…</option>
+                  <option value="redes">Redes sociales</option>
+                  <option value="web">Página web</option>
+                  <option value="feria">Feria educativa</option>
+                  <option value="recomendacion">Recomendación de un conocido</option>
+                  <option value="radio_tv">Radio o televisión</option>
+                  <option value="prensa">Prensa o valla</option>
+                  <option value="otro">Otro</option>
+                </select>
               </div>
 
               <div className="form-group">

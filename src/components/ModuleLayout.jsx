@@ -112,13 +112,13 @@ export default function ModuleLayout({
       <Sidebar
         currentView=""
         currentTab=""
-        compactModuleNav={colapsarSidebar || (tabs.length > 0 && !hideTabs)}
+        compactModuleNav={colapsarSidebar}
         compactModuleLabel={title}
         compactModulePath={colapsarSidebar ? rutaModulo : null}
         collapseModuleNav={colapsarSidebar}
         collapseSectionPath={colapsarSidebar ? seccionColapso : null}
         seccionesOcultas={seccionesOcultas}
-        hideStudentSections={false}
+        hideStudentSections={user && user.role !== 'estudiante' && user.role !== 'profesor'}
         onNavigate={handleNavigate}
         isOpen={sidebarOpen}
         onClose={() => setSidebarOpen(false)}

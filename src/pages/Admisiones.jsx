@@ -1236,34 +1236,33 @@ export default function Admisiones() {
                   getKey={(e) => e.id}
                   avatar={(e) => ({ nombre: e.nombre, foto: e.avatar, clase: e.avatarClass })}
                   titulo={(e) => e.nombre}
-                  subtitulo={(e) => e.id}
+                  subtitulo={(e) => `${e.id} · ${e.documento}`}
                   datos={[
                     { etiqueta: 'Programa', render: (e) => nombreProg(e.programaId) },
-                    { etiqueta: 'Semestre', render: (e) => e.semestre },
+                    { etiqueta: 'Sem.', render: (e) => e.semestre },
                     { etiqueta: 'Estado', render: (e) => <Badge tone={ESTADO_ESTUDIANTE[e.estado]?.tone || 'slate'}>{ESTADO_ESTUDIANTE[e.estado]?.label || e.estado}</Badge> },
                     { etiqueta: 'Financiero', render: (e) => <Badge tone={estadoCuenta(e).tone}>{estadoCuenta(e).label}</Badge> },
-                    { etiqueta: 'Cuenta', render: (e) => e.usuario ? <Badge tone={e.usuarioActivo ? 'blue' : 'red'}>{e.usuario}</Badge> : <span style={{ color: '#9c988e' }}>sin cuenta</span> },
+                    { etiqueta: 'Cuenta', render: (e) => e.usuario ? <Badge tone={e.usuarioActivo ? 'blue' : 'red'}>{e.usuario}</Badge> : <span style={{ color: '#9c988e', fontSize: 12 }}>sin cuenta</span> },
                   ]}
                   acciones={(e) => (
-                    <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+                    <>
                       {e.estado === 'en_inscripcion' && (
-                        <button className="btn" style={{ padding: '5px 9px', fontSize: 11 }} onClick={() => completarInscripcion(e)}>
+                        <button className="btn" style={{ padding: '6px 10px', fontSize: 12 }} onClick={() => completarInscripcion(e)}>
                           Completar inscripción
                         </button>
                       )}
                       {!e.usuario && (
                         <button
                           className="btn"
-                          style={{ padding: '5px 9px', fontSize: 11, background: '#e3f1ff', color: '#06468c', border: 'none', display: 'inline-flex', alignItems: 'center', gap: 4 }}
+                          style={{ padding: '6px 10px', fontSize: 12, background: '#e3f1ff', color: '#06468c', border: 'none' }}
                           onClick={() => crearCuentaDeEstudiante(e)}
-                          title="Crear cuenta de acceso para este estudiante"
                         >
                           <Icon name="candado" size={13} /> Crear cuenta
                         </button>
                       )}
-                    </div>
+                    </>
                   )}
-                  vacio={filtroRegistro === 'sin_cuenta' ? 'No hay estudiantes sin cuenta de acceso.' : 'Sin resultados.'}
+                  vacio={filtroRegistro === 'sin_cuenta' ? 'No hay estudiantes sin cuenta de acceso.' : filtroRegistro === 'todos' ? 'No hay estudiantes que coincidan con la búsqueda.' : 'No hay admitidos pendientes de inscripción con ese criterio.'}
                 />
                 {lista.filter(enFiltro).length === 0 && (
                   <Vacio>
@@ -1449,14 +1448,14 @@ export default function Admisiones() {
                   getKey={(e) => e.id}
                   avatar={(e) => ({ nombre: e.nombre, foto: e.avatar, clase: e.avatarClass })}
                   titulo={(e) => e.nombre}
-                  subtitulo={(e) => e.id}
+                  subtitulo={(e) => `${e.id} · ${e.documento}`}
                   datos={[
                     { etiqueta: 'Programa', render: (e) => nombreProg(e.programaId) },
                     { etiqueta: 'Estado', render: (e) => <Badge tone={ESTADO_ESTUDIANTE[e.estado].tone}>{ESTADO_ESTUDIANTE[e.estado].label}</Badge> },
                     { etiqueta: 'Saldo', render: (e) => <strong style={{ color: saldo(e) > 0 ? '#c1122c' : '#0a6e4b' }}>{formatCurrency(saldo(e))}</strong> },
                     { etiqueta: 'Vencido', render: (e) => formatCurrency(pagosVencidos(e).reduce((a, p) => a + p.valor, 0)) },
                     { etiqueta: 'Situación', render: (e) => <Badge tone={estadoCuenta(e).tone}>{estadoCuenta(e).label}</Badge> },
-                    { etiqueta: 'Detalle', render: (e) => {
+                    { etiqueta: 'Detalle de pagos', render: (e) => {
                         const abiertos = e.pagos.filter((p) => p.estado !== 'pagado');
                         return abiertos.length === 0
                           ? <span style={{ fontSize: 11, color: '#9c988e' }}>Sin saldos abiertos</span>
@@ -1547,64 +1546,49 @@ export default function Admisiones() {
 
               <div style={card}>
                 <Encabezado titulo="Certificados emitidos" sub={`${data.certificadosEmitidos.length} registros`} />
-                <div style={{ overflowX: 'auto' }}>
-                  <table className="tabla-datos">
-                    <thead>
-                      <tr>
-                        <th style={th}>Radicado</th>
-                        <th style={th}>Estudiante</th>
-                        <th style={th}>Tipo</th>
-                        <th style={th}>Emisión</th>
-                        <th style={th}>Estado</th>
-                        <th style={th}>PDF</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {data.certificadosEmitidos.map((c) => {
-                        const e = estudiantePorId(c.estudianteId);
-                        const s = estadoCertificado(c);
-                        /* El PDF solo existe si el certificado ya se emitió: un
-                           trámite en curso no tiene documento que entregar. */
-                        const emitido = certificadoDescargable(c);
-                        return (
-                          <tr key={c.id}>
-                            <td style={td}><code style={{ fontSize: 11.5, color: '#4e4a43' }}>{c.codigo || c.id}</code></td>
-                            <td style={td}>
-                              <strong>{e?.nombre || c.estudianteId}</strong><br />
-                              <span style={{ fontSize: 11, color: '#9c988e' }}>{c.estudianteId}</span>
-                            </td>
-                            <td style={td}>
-                              {c.tipo}
-                              {c.solicitado && (
-                                <>
-                                  <br />
-                                  <span style={{ fontSize: 11, color: '#9c988e' }}>
-                                    Solicitado el {formatDate(c.solicitado)}
-                                  </span>
-                                </>
-                              )}
-                            </td>
-                            <td style={td}>{formatDate(c.fecha)}</td>
-                            <td style={td}><Badge tone={s.tone}>{s.label}</Badge></td>
-                            <td style={td}>
-                              {emitido ? (
-                                <button
-                                  type="button"
-                                  className="btn b-secondary b-sm"
-                                  data-testid={`descargar-cert-${c.id}`}
-                                  onClick={() => descargarDesdeRegistro(c)}
-                                >
-                                  <Icon name="descargar" size={16} /> Descargar
-                                </button>
-                              ) : (
-                                <span style={{ fontSize: 11, color: '#9c988e' }}>Sin emitir</span>
-                              )}
-                            </td>
-                          </tr>
-                        );
-                      })}
-                    </tbody>
-                  </table>
+                <div className="reg-lista" style={{ marginTop: 10 }}>
+                  {data.certificadosEmitidos.map((c) => {
+                    const e = estudiantePorId(c.estudianteId);
+                    const s = estadoCertificado(c);
+                    const emitido = certificadoDescargable(c);
+                    return (
+                      <div key={c.id} className="reg-card">
+                        <div className="reg-id">
+                          <div className="reg-nombre">
+                            <code style={{ fontSize: 12, color: '#4e4a43', fontFamily: 'monospace' }}>{c.codigo || c.id}</code>
+                          </div>
+                          <div className="reg-sub">{e?.nombre || c.estudianteId} · {c.tipo}</div>
+                          {c.solicitado && <div style={{ fontSize: 11, color: '#9c988e', marginTop: 2 }}>Solicitado el {formatDate(c.solicitado)}</div>}
+                        </div>
+                        <div className="reg-datos">
+                          <div className="reg-dato">
+                            <span className="reg-etq">Emisión</span>
+                            <span>{formatDate(c.fecha)}</span>
+                          </div>
+                          <div className="reg-dato">
+                            <span className="reg-etq">Estado</span>
+                            <Badge tone={s.tone}>{s.label}</Badge>
+                          </div>
+                        </div>
+                        <div className="reg-estado" />
+                        <div className="reg-acciones">
+                          {emitido ? (
+                            <button
+                              type="button"
+                              className="btn"
+                              style={{ padding: '6px 10px', fontSize: 12 }}
+                              data-testid={`descargar-cert-${c.id}`}
+                              onClick={() => descargarDesdeRegistro(c)}
+                            >
+                              <Icon name="descargar" size={14} /> Descargar
+                            </button>
+                          ) : (
+                            <span style={{ fontSize: 11, color: '#9c988e' }}>Sin emitir</span>
+                          )}
+                        </div>
+                      </div>
+                    );
+                  })}
                 </div>
                 {data.certificadosEmitidos.length === 0 && <Vacio>Aún no se han emitido certificados.</Vacio>}
               </div>

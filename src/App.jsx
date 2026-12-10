@@ -15,6 +15,8 @@ const Rectoria = lazy(() => import('./pages/Rectoria'));
 const TalentoHumano = lazy(() => import('./pages/TalentoHumano'));
 const Contabilidad = lazy(() => import('./pages/Contabilidad'));
 const Director = lazy(() => import('./pages/Director'));
+const Planeacion = lazy(() => import('./pages/Planeacion'));
+const Mercadeo = lazy(() => import('./pages/Mercadeo'));
 const ConfigCurso = lazy(() => import('./pages/ConfigCurso'));
 const ConfigCursoUsuarios = lazy(() => import('./pages/ConfigCursoUsuarios'));
 const Inscripcion = lazy(() => import('./pages/Inscripcion'));
@@ -44,7 +46,20 @@ function ProtectedRoute({ children, roles }) {
 
 function RootRedirect() {
   const { user } = useAuth();
-  return <Navigate to={user ? "/dashboard" : "/login"} replace />;
+  if (!user) return <Navigate to="/login" replace />;
+  
+  // Redirect admin roles to their specific modules instead of dashboard
+  if (user.role === 'planeacion') return <Navigate to="/planeacion" replace />;
+  if (user.role === 'mercadeo') return <Navigate to="/mercadeo" replace />;
+  if (user.role === 'admin') return <Navigate to="/admin" replace />;
+  if (user.role === 'admisiones') return <Navigate to="/admisiones" replace />;
+  if (user.role === 'profesor') return <Navigate to="/docente" replace />;
+  if (user.role === 'rectoria') return <Navigate to="/rectoria" replace />;
+  if (user.role === 'talento_humano') return <Navigate to="/talento-humano" replace />;
+  if (user.role === 'contabilidad') return <Navigate to="/contabilidad" replace />;
+  if (user.role === 'director') return <Navigate to="/director" replace />;
+  
+  return <Navigate to="/dashboard" replace />;
 }
 
 function ConsultaPensum() {
@@ -149,6 +164,22 @@ export default function App() {
                 element={
                   <ProtectedRoute roles={['director']}>
                     <Director />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/planeacion"
+                element={
+                  <ProtectedRoute roles={['planeacion']}>
+                    <Planeacion />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/mercadeo"
+                element={
+                  <ProtectedRoute roles={['mercadeo']}>
+                    <Mercadeo />
                   </ProtectedRoute>
                 }
               />

@@ -19,8 +19,10 @@ import PanelInicio, { tienePanelPropio } from '../components/PanelInicio';
 import DocumentosIngreso from './DocumentosIngreso';
 import RegistroNotas from '../components/RegistroNotas';
 import TarjetasRegistro from '../components/TarjetasRegistro';
+import TablaDatos from '../components/TablaDatos';
 import Avatar from '../components/Avatar';
 import { menuForRole } from '../config/navMenu';
+import '../assets/css/registros.css';
 
 export default function Dashboard() {
   const { user: sesion, roleLabels, logout, updateProfile, refrescarSesion, guardarPerfil, cambiarFoto, quitarFoto } = useAuth();
@@ -116,6 +118,9 @@ export default function Dashboard() {
     if (user?.role === 'estudiante') refrescarSesion();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  // Filtro de periodo de la tabla de materias (hook: va antes del return temprano).
+  const [periodoMaterias, setPeriodoMaterias] = useState('todos');
 
   if (!user) {
     navigate('/login');
@@ -391,12 +396,33 @@ export default function Dashboard() {
       ? data.pagos
       : data.pagos.filter((p) => (pagosFiltro === 'pagados' ? p.estado === 'pagado' : p.estado === 'pendiente'));
 
-  // Resumen para el panel principal
-  const materiasPeriodo = data.materias.filter((m) => m.periodo === '2026-1');
-  const notasCerradas = materiasPeriodo.filter((m) => m.definitiva != null);
-  const promedioActual = notasCerradas.length
-    ? (notasCerradas.reduce((acc, m) => acc + m.definitiva, 0) / notasCerradas.length).toFixed(1)
+  // Periodos disponibles (ordenados del más reciente al más antiguo) y el
+  // filtro de la tabla de materias. "todos" = todos los periodos.
+  const periodosDisponibles = [...new Set((data.materias || []).map((m) => m.periodo))]
+    .sort()
+    .reverse();
+  const materiasFiltradas = periodoMaterias === 'todos'
+    ? (data.materias || [])
+    : (data.materias || []).filter((m) => m.periodo === periodoMaterias);
+
+  // Promedio ponderado por créditos sobre TODAS las materias cerradas (todos
+  // los periodos). Usa la definitiva ya ponderada por cortes (30/30/40) del
+  // servidor, así coincide con la nota que se ve en la tabla.
+  // Una materia cuenta solo si tiene nota real: definitiva registrada y al
+  // menos un corte mayor que cero. Las que tienen 0 en todos los cortes aún no
+  // tienen calificaciones y no deben bajar el promedio como si fueran reprobadas.
+  const tieneNotaReal = (m) => m.definitiva != null
+    && [m.nota1, m.nota2, m.nota3].some((n) => n != null && n > 0);
+  // El promedio sigue al filtro de periodo: con "todos" es el general, y con
+  // un periodo es el de ese periodo. Mismo criterio de nota real en ambos.
+  const cerradas = materiasFiltradas.filter((m) => tieneNotaReal(m) && m.creditos > 0);
+  const totalCreditos = cerradas.reduce((acc, m) => acc + m.creditos, 0);
+  const promedioActual = totalCreditos
+    ? (cerradas.reduce((acc, m) => acc + m.definitiva * m.creditos, 0) / totalCreditos).toFixed(2)
     : '—';
+  const creditosFiltrados = materiasFiltradas.reduce((acc, m) => acc + (m.creditos || 0), 0);
+  const etiquetaPeriodo = periodoMaterias === 'todos' ? 'todos los periodos' : periodoMaterias;
+  const materiasPeriodo = materiasFiltradas;
   const pagosPendientes = data.pagos.filter((p) => p.estado === 'pendiente').length;
 
   // Título dinámico del Topbar
@@ -797,55 +823,57 @@ export default function Dashboard() {
                     <div className="card-hd">
                       <span className="card-ttl"><Icon name="reloj" size={16} /> Mis Solicitudes</span>
                     </div>
-                    <div className="overflow-x">
-                      <table className="tabla-datos">
-                        <thead>
-                          <tr>
-                            <th>TIPO</th>
-                            <th>SOLICITADO</th>
-                            <th>FECHA EMISIÓN</th>
-                            <th>ESTADO</th>
-                            <th>ACCIÓN</th>
-                          </tr>
-                        </thead>
-                        <tbody>
-                          {data.certificados.map((c) => (
-                            <tr key={c.id}>
-                              <td style={{ fontWeight: 600 }}>{c.tipo}</td>
-                              <td>{formatDate(c.solicitado)}</td>
-                              <td>{formatDate(c.fecha)}</td>
-                              <td>
-                                <span className={`bs ${certificadoDescargable(c) ? 'bg-g' : 'bg-y'}`}>
-                                  {certificadoDescargable(c)
-                                    ? (c.estado === 'entregado' ? <><Icon name="check" size={18} /> Entregado</> : <><Icon name="check" size={18} /> Disponible</>)
-                                    : <><Icon name="reloj" size={14} /> En proceso</>}
-                                </span>
-                              </td>
-                              <td>
-                                {certificadoDescargable(c) ? (
-                                  <button
-                                    onClick={() => handleDescargarCertificado(c)}
-                                    disabled={descargando === c.id}
-                                    data-testid={`descargar-certificado-${c.id}`}
-                                    className="btn b-primary b-sm"
-                                  >
-                                    {descargando === c.id ? <><Icon name="reloj" size={14} /> Generando...</> : <><Icon name="descargar" size={18} /> Descargar</>}
-                                  </button>
-                                ) : (
-                                  <span style={{ fontSize: 12, color: '#9c988e' }}>En proceso...</span>
-                                )}
-                              </td>
-                            </tr>
-                          ))}
-                        </tbody>
-                      </table>
+                    <div className="reg-lista" style={{ marginTop: 10 }}>
+                      {data.certificados.map((c) => (
+                        <div key={c.id} className="reg-card">
+                          <div className="reg-id">
+                            <div className="reg-nombre">{c.tipo}</div>
+                            <div className="reg-sub">Solicitado el {formatDate(c.solicitado)}</div>
+                          </div>
+                          <div className="reg-datos">
+                            <div className="reg-dato">
+                              <span className="reg-etq">Fecha Emisión</span>
+                              <span>{formatDate(c.fecha)}</span>
+                            </div>
+                            <div className="reg-dato">
+                              <span className="reg-etq">Estado</span>
+                              <span className={`bs ${certificadoDescargable(c) ? 'bg-g' : 'bg-y'}`}>
+                                {certificadoDescargable(c)
+                                  ? (c.estado === 'entregado' ? <><Icon name="check" size={18} /> Entregado</> : <><Icon name="check" size={18} /> Disponible</>)
+                                  : <><Icon name="reloj" size={14} /> En proceso</>}
+                              </span>
+                            </div>
+                          </div>
+                          <div className="reg-estado" />
+                          <div className="reg-acciones">
+                            {certificadoDescargable(c) ? (
+                              <button
+                                onClick={() => handleDescargarCertificado(c)}
+                                disabled={descargando === c.id}
+                                data-testid={`descargar-certificado-${c.id}`}
+                                className="btn"
+                                style={{ padding: '6px 10px', fontSize: 12 }}
+                              >
+                                {descargando === c.id ? <><Icon name="reloj" size={14} /> Generando...</> : <><Icon name="descargar" size={16} /> Descargar</>}
+                              </button>
+                            ) : (
+                              <span style={{ fontSize: 12, color: '#9c988e' }}>En proceso...</span>
+                            )}
+                          </div>
+                        </div>
+                      ))}
                     </div>
+                    {data.certificados.length === 0 && (
+                      <div style={{ padding: '28px 20px', textAlign: 'center', color: '#9c988e', fontSize: 13 }}>
+                        No tienes solicitudes de certificados.
+                      </div>
+                    )}
                     {avisoDescargas && (
                       <div
                         role="status"
                         data-testid="aviso-descarga-certificado"
                         style={{
-                          margin: '0 18px 16px', padding: '10px 12px', borderRadius: 8, fontSize: 12, fontWeight: 600,
+                          margin: '12px 16px 0', padding: '10px 12px', borderRadius: 8, fontSize: 12, fontWeight: 600,
                           background: avisoDescargas.ok ? '#d8f0e5' : '#ffe0e5',
                           color: avisoDescargas.ok ? '#0a6e4b' : '#c1122c',
                         }}
@@ -918,50 +946,55 @@ export default function Dashboard() {
                           No hay recibos que coincidan con este filtro.
                         </div>
                       ) : (
-                        <table className="tabla-datos">
-                          <thead>
-                            <tr>
-                              <th>CONCEPTO</th>
-                              <th>VALOR</th>
-                              <th>FECHA LÍMITE</th>
-                              <th>FECHA PAGO</th>
-                              <th>ESTADO</th>
-                              <th>ACCIÓN</th>
-                            </tr>
-                          </thead>
-                          <tbody>
-                            {pagosVisibles.map((p) => (
-                              <tr key={p.id}>
-                                <td style={{ fontWeight: 600 }}>{p.concepto}</td>
-                                <td style={{ fontWeight: 700 }}>{formatCurrency(p.valor)}</td>
-                                <td>{formatDate(p.fecha_limite)}</td>
-                                <td>{formatDate(p.fecha_pago)}</td>
-                                <td>
-                                  <span className={`bs ${p.estado === 'pagado' ? 'bg-g' : 'bg-r'}`}>
-                                    {p.estado === 'pagado' ? <><Icon name="check" size={18} /> Pagado</> : <><Icon name="x" size={14} /> Pendiente</>}
-                                  </span>
-                                </td>
-                                <td>
-                                  {p.estado === 'pagado' ? (
-                                    <button
-                                      onClick={() => alert(`Imprimiendo comprobante de ${p.concepto}...`)}
-                                      className="btn b-secondary b-sm"
-                                    >
-                                      <Icon name="recibo" size={18} /> Comprobante
-                                    </button>
-                                  ) : (
-                                    <button
-                                      onClick={() => setModalVolante(p)}
-                                      className="btn b-primary b-sm"
-                                    >
-                                      <Icon name="archivo" size={16} /> Volante
-                                    </button>
-                                  )}
-                                </td>
-                              </tr>
-                            ))}
-                          </tbody>
-                        </table>
+                    <div className="reg-lista" style={{ marginTop: 10 }}>
+                      {pagosVisibles.map((p) => (
+                        <div key={p.id} className="reg-card">
+                          <div className="reg-id">
+                            <div className="reg-nombre">{p.concepto}</div>
+                          </div>
+                          <div className="reg-datos">
+                            <div className="reg-dato">
+                              <span className="reg-etq">Valor</span>
+                              <span style={{ fontWeight: 700 }}>{formatCurrency(p.valor)}</span>
+                            </div>
+                            <div className="reg-dato">
+                              <span className="reg-etq">Fecha Límite</span>
+                              <span>{formatDate(p.fecha_limite)}</span>
+                            </div>
+                            <div className="reg-dato">
+                              <span className="reg-etq">Fecha Pago</span>
+                              <span>{formatDate(p.fecha_pago)}</span>
+                            </div>
+                            <div className="reg-dato">
+                              <span className="reg-etq">Estado</span>
+                              <span className={`bs ${p.estado === 'pagado' ? 'bg-g' : 'bg-r'}`}>
+                                {p.estado === 'pagado' ? <><Icon name="check" size={18} /> Pagado</> : <><Icon name="x" size={14} /> Pendiente</>}
+                              </span>
+                            </div>
+                          </div>
+                          <div className="reg-estado" />
+                          <div className="reg-acciones">
+                            {p.estado === 'pagado' ? (
+                              <button
+                                onClick={() => alert(`Imprimiendo comprobante de ${p.concepto}...`)}
+                                className="btn"
+                                style={{ padding: '6px 10px', fontSize: 12 }}
+                              >
+                                <Icon name="recibo" size={14} /> Comprobante
+                              </button>
+                            ) : (
+                              <button
+                                onClick={() => setModalVolante(p)}
+                                className="btn b-primary"
+                                style={{ padding: '6px 10px', fontSize: 12 }}
+                              >
+                                <Icon name="archivo" size={14} /> Volante
+                              </button>
+                            )}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
                       )}
                     </div>
                   </div>
@@ -1002,68 +1035,73 @@ export default function Dashboard() {
                     <div className="stat-card">
                       <div className="stat-ic" style={{ background: '#e3f1ff', flexShrink: 0, width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}><Icon name="estrella" size={18} /></div>
                       <div style={{ minWidth: 0, overflow: 'hidden' }}>
-                        <div className="stat-v">4.2</div>
-                        <div className="stat-l" style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>Promedio 2026-1</div>
+                        <div className="stat-v">{promedioActual}</div>
+                        <div className="stat-l" style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>Promedio · {etiquetaPeriodo}</div>
                       </div>
                     </div>
                     <div className="stat-card">
                       <div className="stat-ic" style={{ background: '#d8f0e5', flexShrink: 0, width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}><Icon name="libro" size={18} /></div>
                       <div style={{ minWidth: 0, overflow: 'hidden' }}>
-                        <div className="stat-v">{data.materias.filter(m => m.periodo === '2026-1').length}</div>
-                        <div className="stat-l" style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>Materias activas</div>
+                        <div className="stat-v">{materiasFiltradas.length}</div>
+                        <div className="stat-l" style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>Materias · {etiquetaPeriodo}</div>
                       </div>
                     </div>
                     <div className="stat-card">
                       <div className="stat-ic" style={{ background: '#efe9fb', flexShrink: 0, width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}><Icon name="graduacion" size={18} /></div>
                       <div style={{ minWidth: 0, overflow: 'hidden' }}>
-                        <div className="stat-v">82</div>
-                        <div className="stat-l" style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>Créditos acumulados</div>
+                        <div className="stat-v">{creditosFiltrados}</div>
+                        <div className="stat-l" style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>Créditos · {etiquetaPeriodo}</div>
                       </div>
                     </div>
                   </div>
 
-                  <div className="card">
-                    <div className="card-hd">
-                      <span className="card-ttl"><Icon name="estrella" size={18} /> Materias — Semestre 2026-1</span>
+                  <div className="card tabla-card">
+                    <div className="card-hd tabla-card-hd">
+                      <span className="card-ttl"><Icon name="estrella" size={18} /> Materias {periodoMaterias === 'todos' ? '· Todos los periodos' : `· ${periodoMaterias}`}</span>
+                      <div className="tabla-filtro-wrap">
+                        <Select
+                          label="Periodo"
+                          value={periodoMaterias}
+                          onChange={(v) => setPeriodoMaterias(v)}
+                          groups={[{ options: [
+                            { value: 'todos', label: 'Todos los periodos' },
+                            ...periodosDisponibles.map((per) => ({ value: per, label: per })),
+                          ] }]}
+                        />
+                      </div>
                     </div>
-                    <div className="overflow-x">
-                      <table className="tabla-datos">
-                        <thead>
-                          <tr>
-                            <th>Código</th>
-                            <th>Materia</th>
-                            <th style={{ textAlign: 'center' }}>Cred.</th>
-                            <th style={{ textAlign: 'center' }}>Nota 1</th>
-                            <th style={{ textAlign: 'center' }}>Nota 2</th>
-                            <th style={{ textAlign: 'center' }}>Nota 3</th>
-                            <th style={{ textAlign: 'center' }}>Definitiva</th>
-                            <th>Estado</th>
-                          </tr>
-                        </thead>
-                        <tbody>
-                          {data.materias.filter(m => m.periodo === '2026-1').map((m) => (
-                            <tr key={m.id}>
-                              <td><code style={{ fontSize: 11, color: '#6f6b62' }}>{m.codigo}</code></td>
-                              <td><strong>{m.nombre}</strong><br /><span style={{ fontSize: 11, color: '#9c988e' }}>{m.profesor}</span></td>
-                              <td style={{ textAlign: 'center' }}>{m.creditos}</td>
-                              <td style={{ textAlign: 'center', fontWeight: 700, color: m.nota1 >= 3 ? '#0e8a5f' : '#d2233c' }}>{m.nota1 ?? '—'}</td>
-                              <td style={{ textAlign: 'center', fontWeight: 700, color: m.nota2 >= 3 ? '#0e8a5f' : '#d2233c' }}>{m.nota2 ?? '—'}</td>
-                              <td style={{ textAlign: 'center', fontWeight: 700 }}>{m.nota3 ?? '—'}</td>
-                              <td style={{ textAlign: 'center' }}>
-                                <div className={`nc ${m.definitiva ? (m.definitiva >= 3 ? 'nc-ok' : 'nc-fail') : 'nc-pend'}`} style={{ margin: 'auto' }}>
-                                  {m.definitiva ?? '—'}
-                                </div>
-                              </td>
-                              <td>
-                                <span className={`bs ${m.estado === 'aprobado' ? 'bg-g' : (m.estado === 'reprobado' ? 'bg-r' : 'bg-b')}`}>
-                                  {m.estado === 'en_curso' ? 'En Curso' : (m.estado === 'aprobado' ? 'Aprobado' : 'Reprobado')}
-                                </span>
-                              </td>
-                            </tr>
-                          ))}
-                        </tbody>
-                      </table>
-                    </div>
+                    <TablaDatos
+                      datos={materiasFiltradas}
+                      getRowId={(m) => String(m.id)}
+                      columnas={[
+                        { id: 'codigo', header: 'Código', accessorKey: 'codigo', cell: (c) => <span className="tabla-codigo-txt">{c.getValue()}</span> },
+                        { id: 'nombre', header: 'Materia', accessorKey: 'nombre', cell: (c) => (
+                          <>
+                            <strong>{c.getValue()}</strong>
+                            <span className="tabla-sub">{c.row.original.profesor}</span>
+                          </>
+                        ) },
+                        { id: 'creditos', header: 'Créd.', accessorKey: 'creditos', alinear: 'center', cell: (c) => c.getValue() },
+                        { id: 'nota1', header: 'Nota 1 30%', accessorKey: 'nota1', alinear: 'center', cell: (c) => <span className="tabla-num">{c.getValue() ?? '—'}</span> },
+                        { id: 'nota2', header: 'Nota 2 30%', accessorKey: 'nota2', alinear: 'center', cell: (c) => <span className="tabla-num">{c.getValue() ?? '—'}</span> },
+                        { id: 'nota3', header: 'Nota 3 40%', accessorKey: 'nota3', alinear: 'center', cell: (c) => <span className="tabla-num">{c.getValue() ?? '—'}</span> },
+                        { id: 'definitiva', header: 'Definitiva', accessorKey: 'definitiva', alinear: 'center', cell: (c) => {
+                          const v = c.getValue();
+                          if (v == null) return <span className="tabla-muted">—</span>;
+                          const aprob = v >= 3;
+                          return <span className={`tabla-def ${aprob ? 'tabla-def-ok' : 'tabla-def-fail'}`}>{v}</span>;
+                        } },
+                        { id: 'estado', header: 'Estado', accessorKey: 'estado', cell: (c) => {
+                          const m = c.row.original;
+                          const e = m.estado;
+                          if (!tieneNotaReal(m)) return <span className="pill pill-gris">Sin notas</span>;
+                          if (m.definitiva == null) return <span className="pill pill-azul">En curso</span>;
+                          if (e === 'aprobado') return <span className="pill pill-verde">Aprobado</span>;
+                          return <span className="pill pill-rojo">Reprobado</span>;
+                        } },
+                      ]}
+                      vacio="Sin materias registradas en este periodo."
+                    />
                   </div>
                 </div>
               )}
